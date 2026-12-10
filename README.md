@@ -1,2 +1,10 @@
-# nuvola-shop
-Fictional demo: the promo code service of Nuvola, an imaginary online-shop platform (Front and GitHub demo)
+# Nuvola shop platform
+
+Fictional demo. Nuvola is an imaginary company that sells an online-shop platform to retailers in Italy, France and Spain. This repository holds its promo code service.
+
+Try it:
+
+```
+pip install -r requirements.txt
+pytest -q
+```
