@@ -8,3 +8,4 @@ Try it:
 pip install -r requirements.txt
 pytest -q
 ```
+-------
