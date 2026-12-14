@@ -1,0 +1,34 @@
+# Put this file in nuvola-shop at .github/workflows/assign-p1-to-copilot.yml
+#
+# When an issue gets the P1 label (including when Front creates it with P1),
+# assign it to Copilot cloud agent, which then opens a pull request.
+#
+# Needs a repository secret named COPILOT_ASSIGN_TOKEN: a fine-grained personal
+# access token from an account that has a paid Copilot plan, limited to this
+# repository, with read and write access to Actions, Contents, Issues and
+# Pull requests. The built-in GITHUB_TOKEN can't assign Copilot.
+
+name: Assign P1 issues to Copilot
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {} # the job uses the personal access token, not GITHUB_TOKEN
+
+jobs:
+  assign-copilot:
+    if: github.event.label.name == 'P1'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign the issue to Copilot
+        env:
+          GH_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
+          ISSUE_PATH: /repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/assignees
+        run: |
+          gh api --method POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "$ISSUE_PATH" \
+            -f "assignees[]=copilot-swe-agent[bot]" \
+            -f "agent_assignment[custom_instructions]=This is a P1 bug reported by a customer through Front. Fix it with the smallest safe change, add a test that reproduces it, and explain the root cause in the pull request description."
