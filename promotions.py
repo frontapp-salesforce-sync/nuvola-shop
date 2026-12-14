@@ -15,7 +15,7 @@ class PromoCode:
 
 def is_valid(promo: PromoCode, on: date) -> bool:
     """A code works from its first day to its last day, both included."""
-    return promo.valid_from <= on <= promo.valid_until
+    return promo.valid_from <= on < promo.valid_until
 
 
 def apply_code(promo: PromoCode, order_total: Decimal, on: date) -> Decimal:
