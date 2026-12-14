@@ -1,0 +1,46 @@
+# Put this file in nuvola-shop at .github/workflows/front-fix-shipped.yml
+#
+# When an issue is closed as completed (for example when the pull request that
+# says "Fixes #24" is merged), send a "GitHub issue fixed" event to the Front
+# app. Front then runs the rule "App event is received" on every conversation
+# where this GitHub issue card is linked.
+#
+# Needs a repository secret named FRONT_APP_TRIGGER_TOKEN: a Front API token
+# with the Application Triggers scope. Never put the token in this file.
+
+name: Tell Front when a fix ships
+
+on:
+  issues:
+    types: [closed]
+
+permissions: {} # the job only calls Front, it doesn't need GITHUB_TOKEN
+
+jobs:
+  notify-front:
+    if: github.event.issue.state_reason == 'completed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the "issue fixed" event to Front
+        env:
+          FRONT_TOKEN: ${{ secrets.FRONT_APP_TRIGGER_TOKEN }}
+          FRONT_APP_UID: 097744fb42161cff # the Github MCP app in Front
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          jq -n \
+            --arg url "$ISSUE_URL" \
+            --arg number "$ISSUE_NUMBER" \
+            --arg title "$ISSUE_TITLE" \
+            '{event_type: "issue_fixed",
+              app_object: {ext_link: $url},
+              issue_number: $number,
+              issue_title: $title,
+              issue_url: $url}' > event.json
+          cat event.json
+          curl -sS --fail-with-body -X POST \
+            "https://api2.frontapp.com/applications/$FRONT_APP_UID/events" \
+            -H "Authorization: Bearer $FRONT_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @event.json
